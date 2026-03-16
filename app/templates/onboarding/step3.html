@@ -1,0 +1,29 @@
+{% extends "onboarding/_layout.html" %}
+{% block step_content %}
+<h2 class="text-xl font-semibold text-slate-800 mb-1">Qual é a sua formação?</h2>
+<p class="text-slate-500 text-sm mb-6">Isso ajuda a personalizar alguns campos depois.</p>
+
+<form action="{{ url_for('onboarding.step', step=3) }}" method="POST" class="space-y-4">
+  <div class="space-y-2">
+    {% for val, label in [('psicologia','Psicologia'), ('medicina','Medicina'), ('outra','Outra')] %}
+    <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-brand-400 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 transition-all">
+      <input type="radio" name="graduation" value="{{ val }}" {% if therapist.graduation == val %}checked{% endif %} class="accent-brand-600">
+      <span class="text-sm text-slate-700">{{ label }}</span>
+    </label>
+    {% endfor %}
+  </div>
+
+  <input name="graduation_custom" type="text" class="input" placeholder="Qual graduação?" id="graduation_custom" value="{{ therapist.graduation_custom or '' }}"
+    style="display: {% if therapist.graduation == 'outra' %}block{% else %}none{% endif %}">
+
+  <button type="submit" class="btn-primary w-full justify-center py-3 mt-2">Continuar →</button>
+</form>
+
+<script>
+  document.querySelectorAll('input[name="graduation"]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.getElementById('graduation_custom').style.display = r.value === 'outra' ? 'block' : 'none';
+    });
+  });
+</script>
+{% endblock %}

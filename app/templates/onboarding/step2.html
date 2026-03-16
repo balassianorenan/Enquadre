@@ -1,0 +1,40 @@
+{% extends "onboarding/_layout.html" %}
+{% block step_content %}
+<h2 class="text-xl font-semibold text-slate-800 mb-1">
+  {{ therapist.first_name }}, me conta um pouco mais sobre você.
+</h2>
+<p class="text-slate-500 text-sm mb-6">Só o que for relevante pro seu uso aqui.</p>
+
+<form action="{{ url_for('onboarding.step', step=2) }}" method="POST" class="space-y-4">
+  <div>
+    <label class="label">Algo sobre você <span class="text-slate-400 font-normal">(opcional)</span></label>
+    <textarea name="bio" rows="3" class="input resize-none" placeholder="Ex: Atendo adultos e adolescentes, foco em ansiedade e relacionamentos...">{{ therapist.bio or '' }}</textarea>
+  </div>
+  <div>
+    <label class="label">Data de nascimento <span class="text-slate-400 font-normal">(opcional)</span></label>
+    <input name="birth_date" type="date" class="input" value="{{ therapist.birth_date.strftime('%Y-%m-%d') if therapist.birth_date else '' }}">
+  </div>
+  <div>
+    <label class="label">Qual pronome melhor te descreve?</label>
+    <div class="grid grid-cols-2 gap-2">
+      {% for val, label in [('ele','Ele/Dele'), ('ela','Ela/Dela'), ('outro','Outro'), ('nao_usar','Prefiro não usar')] %}
+      <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-brand-400 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 transition-all">
+        <input type="radio" name="pronoun" value="{{ val }}" {% if therapist.pronoun == val %}checked{% endif %} class="accent-brand-600">
+        <span class="text-sm text-slate-700">{{ label }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <input name="pronoun_custom" type="text" class="input mt-2" placeholder="Qual pronome?" value="{{ therapist.pronoun_custom or '' }}" id="pronoun_custom_field" style="display: {% if therapist.pronoun == 'outro' %}block{% else %}none{% endif %}">
+  </div>
+
+  <button type="submit" class="btn-primary w-full justify-center py-3 mt-2">Continuar →</button>
+</form>
+
+<script>
+  document.querySelectorAll('input[name="pronoun"]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.getElementById('pronoun_custom_field').style.display = r.value === 'outro' ? 'block' : 'none';
+    });
+  });
+</script>
+{% endblock %}

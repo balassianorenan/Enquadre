@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Início — Enquadre{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800">
+      Olá, {{ current_therapist.first_name }} 👋
+    </h1>
+    <p class="text-slate-500 text-sm mt-1">{{ today.strftime('%A, %d de %B de %Y').capitalize() }}</p>
+  </div>
+
+  <!-- Stats row -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="card p-4">
+      <p class="text-xs text-slate-400 font-medium uppercase tracking-wide">Pacientes ativos</p>
+      <p class="text-3xl font-bold text-slate-800 mt-1">{{ active_patients }}</p>
+    </div>
+    <div class="card p-4">
+      <p class="text-xs text-slate-400 font-medium uppercase tracking-wide">Sessões este mês</p>
+      <p class="text-3xl font-bold text-slate-800 mt-1">{{ sessions_this_month }}</p>
+    </div>
+    <div class="card p-4">
+      <p class="text-xs text-slate-400 font-medium uppercase tracking-wide">Hoje</p>
+      <p class="text-3xl font-bold text-slate-800 mt-1">{{ today_sessions|length }}</p>
+      <p class="text-xs text-slate-400 mt-0.5">atendimentos</p>
+    </div>
+    <div class="card p-4">
+      <p class="text-xs text-slate-400 font-medium uppercase tracking-wide">Pendente</p>
+      <p class="text-3xl font-bold text-brand-600 mt-1">R$ {{ "%.0f"|format(pending_total) }}</p>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+
+    <!-- Today's sessions -->
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-semibold text-slate-700">Seus atendimentos hoje</h2>
+        <a href="{{ url_for('agenda.index') }}" class="text-xs text-brand-600 hover:underline">Ver agenda</a>
+      </div>
+      {% if today_sessions %}
+        <div class="space-y-2">
+          {% for s in today_sessions %}
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-brand-50 transition-colors">
+            <div class="w-12 text-center">
+              <span class="text-sm font-semibold text-slate-700">{{ s.scheduled_at.strftime('%H:%M') }}</span>
+            </div>
+            <div class="w-px h-8 bg-slate-200"></div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-slate-800">{{ s.patient.first_name }}</p>
+              <p class="text-xs text-slate-400">{{ s.modality_label }}</p>
+            </div>
+            <div>
+              {% if s.status == 'agendada' %}
+              <span class="badge bg-blue-50 text-blue-600">Agendada</span>
+              {% elif s.status == 'realizada' %}
+              <span class="badge bg-green-50 text-green-600">✓ Realizada</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-8">
+          <p class="text-slate-400 text-sm">Nenhum atendimento hoje.</p>
+          <p class="text-slate-300 text-xs mt-1">Aproveite o dia livre! 🌿</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Notifications -->
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-semibold text-slate-700">
+          Notificações
+          {% if unread_notifications > 0 %}
+          <span class="ml-2 bg-brand-500 text-white text-xs rounded-full px-2 py-0.5">{{ unread_notifications }}</span>
+          {% endif %}
+        </h2>
+        <a href="{{ url_for('notifications.index') }}" class="text-xs text-brand-600 hover:underline">Ver todas</a>
+      </div>
+      {% if notifications %}
+        <div class="space-y-2">
+          {% for n in notifications %}
+          <div class="p-3 rounded-xl {% if not n.is_read %}bg-brand-50 border border-brand-100{% else %}bg-slate-50{% endif %}">
+            <p class="text-sm font-medium text-slate-800">{{ n.title }}</p>
+            <p class="text-xs text-slate-500 mt-0.5 whitespace-pre-line">{{ n.body }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-8">
+          <p class="text-slate-400 text-sm">Tudo em ordem por aqui.</p>
+          <p class="text-slate-300 text-xs mt-1">Sem notificações pendentes 🎉</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Upcoming sessions -->
+  {% if upcoming %}
+  <div class="card p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-slate-700">Próximos 7 dias</h2>
+      <a href="{{ url_for('agenda.index') }}" class="text-xs text-brand-600 hover:underline">Ver agenda completa</a>
+    </div>
+    <div class="space-y-1">
+      {% for s in upcoming %}
+      <div class="flex items-center gap-3 py-2 px-3 rounded-xl hover:bg-slate-50 transition-colors">
+        <div class="w-24 text-xs text-slate-400 font-medium">
+          {{ s.scheduled_at.strftime('%a %d/%m') }}
+        </div>
+        <div class="w-16 text-xs font-semibold text-slate-700">
+          {{ s.scheduled_at.strftime('%H:%M') }}
+        </div>
+        <div class="flex-1 text-sm text-slate-700">{{ s.patient.display_name }}</div>
+        <span class="text-xs text-slate-400">{{ s.modality_label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Quick actions -->
+  <div class="flex flex-wrap gap-3">
+    <a href="{{ url_for('patients.new') }}?flow=novo" class="btn-primary">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      </svg>
+      Recebi um paciente novo
+    </a>
+    <a href="{{ url_for('agenda.new_session') }}" class="btn-ghost border border-slate-200">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+      </svg>
+      Agendar sessão
+    </a>
+    <a href="{{ url_for('receipts.index') }}" class="btn-ghost border border-slate-200">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      Gerar recibo
+    </a>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "onboarding/_layout.html" %}
+{% block step_content %}
+<h2 class="text-xl font-semibold text-slate-800 mb-1">Último passo!</h2>
+<p class="text-slate-500 text-sm mb-6">Quanto você gasta com o consultório?</p>
+
+<form action="{{ url_for('onboarding.step', step=7) }}" method="POST" class="space-y-4">
+  {% if therapist.office_type == 'alugado' %}
+  <div>
+    <label class="label">Mensalidade do consultório</label>
+    <div class="relative">
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">R$</span>
+      <input name="office_monthly_cost" type="number" step="0.01" class="input pl-10" placeholder="0,00"
+        value="{{ therapist.office_monthly_cost or '' }}">
+    </div>
+  </div>
+  {% elif therapist.office_type == 'sublocado' %}
+  <div>
+    <label class="label">Valor por hora sublocada</label>
+    <div class="relative">
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">R$</span>
+      <input name="office_hourly_cost" type="number" step="0.01" class="input pl-10" placeholder="0,00"
+        value="{{ therapist.office_hourly_cost or '' }}">
+    </div>
+  </div>
+  {% else %}
+  <p class="text-slate-500 text-sm bg-brand-50 rounded-xl p-4">
+    Consultório próprio — sem custos de aluguel. Tudo certo!
+  </p>
+  {% endif %}
+
+  <button type="submit" class="btn-primary w-full justify-center py-3 mt-2">
+    Pronto! Vamos começar 🎉
+  </button>
+</form>
+{% endblock %}

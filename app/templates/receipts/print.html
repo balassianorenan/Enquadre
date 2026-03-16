@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Recibo — {{ receipt.patient.display_name }}</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Helvetica Neue', Arial, sans-serif; color: #1e293b; padding: 40px; max-width: 640px; margin: 0 auto; }
+    .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 24px; margin-bottom: 32px; }
+    .header h1 { font-size: 28px; font-weight: 700; letter-spacing: 4px; color: #0f766e; }
+    .header p { color: #94a3b8; font-size: 13px; margin-top: 4px; }
+    .section { margin-bottom: 24px; }
+    .section-label { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 32px; }
+    .party-name { font-size: 16px; font-weight: 600; }
+    .party-info { font-size: 13px; color: #64748b; margin-top: 2px; }
+    .amount-box { background: #f0fdf9; border: 1px solid #99f6e0; border-radius: 12px; padding: 24px; text-align: center; margin: 24px 0; }
+    .amount-label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
+    .amount-value { font-size: 40px; font-weight: 700; color: #0f766e; margin-top: 4px; }
+    .description { background: #f8fafc; border-radius: 8px; padding: 16px; font-size: 14px; color: #475569; }
+    .footer { margin-top: 48px; display: flex; justify-content: flex-end; }
+    .signature-block { text-align: center; width: 200px; }
+    .signature-line { border-bottom: 1px solid #1e293b; padding-bottom: 36px; margin-bottom: 8px; }
+    .signature-name { font-size: 14px; font-weight: 500; }
+    .signature-role { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .meta { display: flex; justify-content: space-between; font-size: 13px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 16px; }
+    @media print {
+      body { padding: 20px; }
+      @page { margin: 1.5cm; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>RECIBO</h1>
+    <p>Nº {{ receipt.id }} &nbsp;·&nbsp; {{ receipt.issued_at.strftime('%d/%m/%Y') }}</p>
+  </div>
+
+  <div class="parties">
+    <div>
+      <div class="section-label">Prestador de serviço</div>
+      <div class="party-name">{{ receipt.therapist.first_name }} {{ receipt.therapist.last_name or '' }}</div>
+      <div class="party-info">{{ receipt.therapist.email }}</div>
+      {% if receipt.therapist.graduation %}
+      <div class="party-info">{{ receipt.therapist.graduation.capitalize() }}</div>
+      {% endif %}
+      {% if receipt.therapist.clinical_approach %}
+      <div class="party-info">{{ receipt.therapist.clinical_approach.replace('_', ' ').capitalize() }}</div>
+      {% endif %}
+    </div>
+    <div>
+      <div class="section-label">Pagante</div>
+      <div class="party-name">{{ receipt.patient.display_name }}</div>
+    </div>
+  </div>
+
+  <div class="amount-box">
+    <div class="amount-label">Valor recebido</div>
+    <div class="amount-value">R$ {{ "%.2f"|format(receipt.amount) }}</div>
+  </div>
+
+  {% if receipt.description %}
+  <div class="section">
+    <div class="section-label">Referente a</div>
+    <div class="description">{{ receipt.description }}</div>
+  </div>
+  {% endif %}
+
+  <div class="meta">
+    <span>Emitido em {{ receipt.issued_at.strftime('%d de %B de %Y') }}</span>
+    <span>Gerado via Enquadre</span>
+  </div>
+
+  <div class="footer">
+    <div class="signature-block">
+      <div class="signature-line"></div>
+      <div class="signature-name">{{ receipt.therapist.first_name }} {{ receipt.therapist.last_name or '' }}</div>
+      <div class="signature-role">Assinatura do prestador</div>
+    </div>
+  </div>
+
+  <script>window.print()</script>
+</body>
+</html>

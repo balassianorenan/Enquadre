@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Estatísticas — Enquadre{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800">Estatísticas</h1>
+    <p class="text-slate-500 text-sm mt-0.5">Uma visão geral da sua clínica.</p>
+  </div>
+
+  <!-- Main stats -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="card p-5">
+      <p class="text-xs text-slate-400 font-medium uppercase tracking-wide">Total de pacientes</p>
+      <p class="text-4xl font-bold text-slate-800 mt-2">{{ total_patients }}</p>
+      <p class="text-xs text-slate-400 mt-1">{{ active_patients }} ativos</p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xs text-slate-400 font-medium uppercase tracking-wide">Sessões realizadas</p>
+      <p class="text-4xl font-bold text-slate-800 mt-2">{{ total_sessions }}</p>
+      <p class="text-xs text-brand-500 mt-1">{{ month_sessions }} este mês</p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xs text-slate-400 font-medium uppercase tracking-wide">Faltas</p>
+      <p class="text-4xl font-bold text-slate-800 mt-2">{{ total_absences }}</p>
+      <p class="text-xs text-slate-400 mt-1">{{ total_absences_charged }} cobradas</p>
+    </div>
+    <div class="card p-5">
+      <p class="text-xs text-slate-400 font-medium uppercase tracking-wide">Faturamento total</p>
+      <p class="text-3xl font-bold text-green-600 mt-2">R$ {{ "%.0f"|format(total_received) }}</p>
+      <p class="text-xs text-orange-500 mt-1">R$ {{ "%.0f"|format(total_pending) }} pendente</p>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+
+    <!-- Monthly breakdown (simple bar chart) -->
+    <div class="card p-5">
+      <h2 class="font-semibold text-slate-700 mb-4">Sessões por mês</h2>
+      {% if monthly_data %}
+      {% set max_count = monthly_data | map(attribute='count') | max %}
+      <div class="space-y-3">
+        {% for item in monthly_data %}
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-slate-400 w-14 shrink-0">{{ item.month }}</span>
+          <div class="flex-1 bg-slate-100 rounded-full h-6 overflow-hidden">
+            <div class="h-full bg-brand-400 rounded-full flex items-center pl-2 transition-all"
+                 style="width: {% if max_count > 0 %}{{ (item.count / max_count * 100) | round }}%{% else %}0%{% endif %}; min-width: {% if item.count > 0 %}2rem{% else %}0{% endif %}">
+              {% if item.count > 0 %}
+              <span class="text-xs text-white font-medium">{{ item.count }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-slate-400 text-sm text-center py-6">Sem dados suficientes.</p>
+      {% endif %}
+    </div>
+
+    <!-- Modality breakdown -->
+    <div class="card p-5">
+      <h2 class="font-semibold text-slate-700 mb-4">Sessões por modalidade</h2>
+      {% if modality_data %}
+      {% set total_mod = modality_data.values() | sum %}
+      <div class="space-y-3">
+        {% for modality, count in modality_data.items() %}
+        {% set pct = (count / total_mod * 100) | round if total_mod > 0 else 0 %}
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="text-slate-600 capitalize">{{ {'presencial': 'Presencial', 'online': 'Online', 'hibrido': 'Híbrido'}.get(modality, modality) }}</span>
+            <span class="font-medium text-slate-700">{{ count }} ({{ pct }}%)</span>
+          </div>
+          <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full rounded-full
+              {% if modality == 'presencial' %}bg-brand-500
+              {% elif modality == 'online' %}bg-blue-400
+              {% else %}bg-purple-400{% endif %}"
+              style="width: {{ pct }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-slate-400 text-sm text-center py-6">Nenhuma sessão realizada ainda.</p>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Financial summary -->
+  <div class="card p-5">
+    <h2 class="font-semibold text-slate-700 mb-4">Resumo financeiro</h2>
+    <div class="grid grid-cols-3 gap-4">
+      <div class="text-center p-4 bg-green-50 rounded-xl">
+        <p class="text-2xl font-bold text-green-600">R$ {{ "%.0f"|format(total_received) }}</p>
+        <p class="text-xs text-slate-500 mt-1">Recebido</p>
+      </div>
+      <div class="text-center p-4 bg-orange-50 rounded-xl">
+        <p class="text-2xl font-bold text-orange-500">R$ {{ "%.0f"|format(total_pending) }}</p>
+        <p class="text-xs text-slate-500 mt-1">Pendente</p>
+      </div>
+      <div class="text-center p-4 bg-brand-50 rounded-xl">
+        <p class="text-2xl font-bold text-brand-600">R$ {{ "%.0f"|format(month_income) }}</p>
+        <p class="text-xs text-slate-500 mt-1">Este mês (sessões)</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

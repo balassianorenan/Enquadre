@@ -1,0 +1,18 @@
+{% extends "onboarding/_layout.html" %}
+{% block step_content %}
+<h2 class="text-xl font-semibold text-slate-800 mb-1">Seu consultório é...</h2>
+<p class="text-slate-500 text-sm mb-6">Isso ajuda a calcular seus custos fixos.</p>
+
+<form action="{{ url_for('onboarding.step', step=6) }}" method="POST" class="space-y-3">
+  {% for val, label, desc in [('proprio','Próprio','Você é o dono do espaço'), ('alugado','Alugado','Você paga mensalidade fixa'), ('sublocado','Sublocado por horário','Você paga por hora usada')] %}
+  <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 cursor-pointer hover:border-brand-400 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 transition-all">
+    <input type="radio" name="office_type" value="{{ val }}" {% if therapist.office_type == val %}checked{% endif %} class="accent-brand-600 mt-0.5">
+    <div>
+      <span class="text-sm text-slate-700 font-medium">{{ label }}</span>
+      <p class="text-xs text-slate-400 mt-0.5">{{ desc }}</p>
+    </div>
+  </label>
+  {% endfor %}
+  <button type="submit" class="btn-primary w-full justify-center py-3 mt-2">Continuar →</button>
+</form>
+{% endblock %}

@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.display_name }} — Enquadre{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-start justify-between flex-wrap gap-3">
+    <div>
+      <a href="{{ url_for('patients.index') }}" class="text-sm text-slate-400 hover:text-slate-600 flex items-center gap-1 mb-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Meus Pacientes
+      </a>
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-bold text-lg">
+          {{ patient.first_name[0] }}{{ (patient.last_name or '')[0] }}
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-slate-800">{{ patient.display_name }}</h1>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="badge {% if patient.status == 'ativo' %}bg-green-50 text-green-700{% elif patient.status == 'pausado' %}bg-yellow-50 text-yellow-700{% else %}bg-slate-100 text-slate-500{% endif %}">
+              {{ patient.status_label }}
+            </span>
+            {% if patient.profile %}
+            <span class="badge bg-slate-100 text-slate-600">{{ patient.profile.capitalize() }}</span>
+            {% endif %}
+            {% if patient.pronoun and patient.pronoun != 'nao_usar' %}
+            <span class="text-xs text-slate-400">{{ patient.pronoun_label }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <a href="{{ url_for('patients.edit', patient_id=patient.id) }}" class="btn-ghost border border-slate-200">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+      </svg>
+      Editar
+    </a>
+  </div>
+
+  <!-- Stats row -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="card p-4 text-center">
+      <p class="text-2xl font-bold text-slate-800">{{ total_sessions }}</p>
+      <p class="text-xs text-slate-400 mt-1">Sessões realizadas</p>
+    </div>
+    <div class="card p-4 text-center">
+      <p class="text-2xl font-bold text-slate-800">{{ total_absences }}</p>
+      <p class="text-xs text-slate-400 mt-1">Faltas</p>
+    </div>
+    <div class="card p-4 text-center">
+      <p class="text-2xl font-bold text-brand-600">
+        {% if patient.session_value %}R$ {{ "%.0f"|format(patient.session_value) }}{% else %}—{% endif %}
+      </p>
+      <p class="text-xs text-slate-400 mt-1">Por sessão</p>
+    </div>
+    <div class="card p-4 text-center">
+      <p class="text-2xl font-bold {% if patient.pending_balance > 0 %}text-orange-500{% else %}text-slate-800{% endif %}">
+        R$ {{ "%.0f"|format(patient.pending_balance) }}
+      </p>
+      <p class="text-xs text-slate-400 mt-1">Pendente</p>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-6">
+
+    <!-- Left column: info + contract -->
+    <div class="space-y-4">
+
+      <!-- Contract/Enquadre -->
+      <div class="card p-5">
+        <h3 class="font-semibold text-slate-700 mb-3 flex items-center gap-2">
+          <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          Enquadre
+        </h3>
+        <dl class="space-y-2 text-sm">
+          <div class="flex justify-between">
+            <dt class="text-slate-400">Frequência</dt>
+            <dd class="font-medium text-slate-700">{{ patient.frequency_label }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-slate-400">Duração</dt>
+            <dd class="font-medium text-slate-700">{% if patient.session_duration_minutes %}{{ patient.session_duration_minutes }} min{% else %}—{% endif %}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-slate-400">Modalidade</dt>
+            <dd class="font-medium text-slate-700">{{ patient.modality_label }}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-slate-400">Cobrança</dt>
+            <dd class="font-medium text-slate-700">{% if patient.billing_day %}Dia {{ patient.billing_day }}{% else %}—{% endif %}</dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-slate-400">Contrato</dt>
+            <dd>
+              {% if patient.has_contract %}
+              <span class="badge bg-green-50 text-green-700">Estabelecido</span>
+              {% else %}
+              <span class="badge bg-yellow-50 text-yellow-700">Pendente</span>
+              {% endif %}
+            </dd>
+          </div>
+          {% if patient.first_session_date %}
+          <div class="flex justify-between">
+            <dt class="text-slate-400">1ª sessão</dt>
+            <dd class="font-medium text-slate-700">{{ patient.first_session_date.strftime('%d/%m/%Y') }}</dd>
+          </div>
+          {% endif %}
+        </dl>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="card p-5">
+        <h3 class="font-semibold text-slate-700 mb-3">Ações rápidas</h3>
+        <div class="space-y-2">
+          <!-- New session -->
+          <button onclick="document.getElementById('modal-new-session').classList.remove('hidden')"
+                  class="btn-ghost border border-slate-200 w-full justify-start text-sm">
+            <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Agendar sessão
+          </button>
+
+          {% if future_sessions %}
+          <!-- Mark presence -->
+          <form action="{{ url_for('patients.register_presence', patient_id=patient.id) }}" method="POST">
+            <input type="hidden" name="session_id" value="{{ future_sessions[0].id }}">
+            <button type="submit" class="btn-ghost border border-green-100 text-green-700 hover:bg-green-50 w-full justify-start text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+              Registrar presença
+            </button>
+          </form>
+
+          <!-- Mark absence -->
+          <button onclick="document.getElementById('modal-absence').classList.remove('hidden')"
+                  class="btn-ghost border border-orange-100 text-orange-600 hover:bg-orange-50 w-full justify-start text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            Registrar falta
+          </button>
+          {% endif %}
+
+          <a href="{{ url_for('receipts.index') }}?patient_id={{ patient.id }}"
+             class="btn-ghost border border-slate-200 w-full justify-start text-sm">
+            <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            Gerar recibo
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: sessions + charges -->
+    <div class="md:col-span-2 space-y-4">
+
+      <!-- Upcoming sessions -->
+      {% if future_sessions %}
+      <div class="card p-5">
+        <h3 class="font-semibold text-slate-700 mb-3">Próximas sessões</h3>
+        <div class="space-y-2">
+          {% for s in future_sessions %}
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-blue-50 border border-blue-100">
+            <div class="text-center w-14">
+              <p class="text-xs font-bold text-blue-700">{{ s.scheduled_at.strftime('%d/%m') }}</p>
+              <p class="text-xs text-blue-500">{{ s.scheduled_at.strftime('%H:%M') }}</p>
+            </div>
+            <div class="w-px h-8 bg-blue-200"></div>
+            <div class="flex-1">
+              <span class="badge bg-blue-100 text-blue-700">{{ s.modality_label }}</span>
+            </div>
+            <form action="{{ url_for('agenda.update_status', session_id=s.id) }}" method="POST" class="inline">
+              <input type="hidden" name="status" value="cancelada">
+              <button type="submit" class="text-xs text-slate-400 hover:text-red-500 transition-colors">Cancelar</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Session history -->
+      <div class="card p-5">
+        <h3 class="font-semibold text-slate-700 mb-3">Histórico de sessões</h3>
+        {% if past_sessions %}
+        <div class="space-y-1.5">
+          {% for s in past_sessions %}
+          <div class="flex items-center gap-3 py-2 px-3 rounded-xl hover:bg-slate-50 transition-colors">
+            <div class="w-16 text-xs text-slate-400">{{ s.scheduled_at.strftime('%d/%m/%y') }}</div>
+            <div class="w-14 text-xs text-slate-500">{{ s.scheduled_at.strftime('%H:%M') }}</div>
+            <div class="flex-1">
+              <span class="badge
+                {% if s.status == 'realizada' %}bg-green-50 text-green-700
+                {% elif s.status == 'falta_cobrada' %}bg-red-50 text-red-700
+                {% elif s.status == 'falta_nao_cobrada' %}bg-yellow-50 text-yellow-700
+                {% elif s.status == 'cancelada' %}bg-slate-100 text-slate-500
+                {% else %}bg-blue-50 text-blue-700{% endif %}">
+                {{ s.status_label }}
+              </span>
+            </div>
+            <span class="text-xs text-slate-400">{{ s.modality_label }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-slate-400 text-sm text-center py-6">Nenhuma sessão registrada ainda.</p>
+        {% endif %}
+      </div>
+
+      <!-- Charges -->
+      {% if charges %}
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold text-slate-700">Cobranças</h3>
+          {% if patient.pending_balance > 0 %}
+          <span class="badge bg-orange-50 text-orange-600">R$ {{ "%.0f"|format(patient.pending_balance) }} pendente</span>
+          {% endif %}
+        </div>
+        <div class="space-y-2">
+          {% for c in charges %}
+          <div class="flex items-center gap-3 p-3 rounded-xl
+            {% if c.status == 'pendente' %}bg-orange-50 border border-orange-100
+            {% elif c.status == 'pago' %}bg-green-50 border border-green-100
+            {% else %}bg-slate-50 border border-slate-100{% endif %}">
+            <div class="flex-1">
+              <p class="text-sm font-medium text-slate-700">{{ c.description or 'Cobrança' }}</p>
+              <p class="text-xs text-slate-400">
+                {% if c.due_date %}Vence {{ c.due_date.strftime('%d/%m') }}{% endif %}
+                {% if c.paid_date %} · Pago {{ c.paid_date.strftime('%d/%m') }}{% endif %}
+              </p>
+            </div>
+            <span class="font-semibold text-sm
+              {% if c.status == 'pendente' %}text-orange-600
+              {% elif c.status == 'pago' %}text-green-600
+              {% else %}text-slate-400{% endif %}">
+              R$ {{ "%.0f"|format(c.amount) }}
+            </span>
+            {% if c.status == 'pendente' %}
+            <form action="{{ url_for('finance.mark_paid', charge_id=c.id) }}" method="POST">
+              <button type="submit" class="text-xs text-green-600 hover:text-green-700 font-medium">Pago ✓</button>
+            </form>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal: New session -->
+<div id="modal-new-session" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+  <div class="card p-6 w-full max-w-sm">
+    <h3 class="font-semibold text-slate-800 mb-4">Agendar sessão</h3>
+    <form action="{{ url_for('patients.new_session', patient_id=patient.id) }}" method="POST" class="space-y-4">
+      <div>
+        <label class="label">Data e hora</label>
+        <input name="scheduled_at" type="datetime-local" class="input" required>
+      </div>
+      <div class="flex gap-3">
+        <button type="button" onclick="document.getElementById('modal-new-session').classList.add('hidden')"
+                class="btn-ghost border border-slate-200 flex-1 justify-center">Cancelar</button>
+        <button type="submit" class="btn-primary flex-1 justify-center">Agendar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Register absence -->
+<div id="modal-absence" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+  <div class="card p-6 w-full max-w-sm">
+    <h3 class="font-semibold text-slate-800 mb-2">{{ patient.first_name }} não veio?</h3>
+    <p class="text-slate-500 text-sm mb-4">O horário será cobrado?</p>
+    {% if future_sessions %}
+    <form action="{{ url_for('patients.register_absence', patient_id=patient.id) }}" method="POST" class="space-y-3">
+      <input type="hidden" name="session_id" value="{{ future_sessions[0].id }}">
+      <button type="submit" name="charge" value="sim" class="btn-danger w-full justify-center">
+        Sim, cobrar a falta
+      </button>
+      <button type="submit" name="charge" value="nao" class="btn-ghost border border-slate-200 w-full justify-center text-slate-600">
+        Não, sem cobrança
+      </button>
+      <button type="button" onclick="document.getElementById('modal-absence').classList.add('hidden')"
+              class="w-full text-center text-xs text-slate-400 hover:text-slate-600 pt-1">Cancelar</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

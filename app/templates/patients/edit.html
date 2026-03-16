@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Editar {{ patient.first_name }} — Enquadre{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+  <div class="mb-6">
+    <a href="{{ url_for('patients.detail', patient_id=patient.id) }}" class="text-sm text-slate-400 hover:text-slate-600 flex items-center gap-1 mb-3">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+      Voltar
+    </a>
+    <h1 class="text-2xl font-bold text-slate-800">Editar {{ patient.display_name }}</h1>
+  </div>
+
+  <div class="card p-6">
+    <form action="{{ url_for('patients.edit', patient_id=patient.id) }}" method="POST" class="space-y-5">
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="label">Primeiro nome</label>
+          <input name="first_name" type="text" class="input" value="{{ patient.first_name }}" required>
+        </div>
+        <div>
+          <label class="label">Sobrenome</label>
+          <input name="last_name" type="text" class="input" value="{{ patient.last_name or '' }}" {% if patient.last_name_unknown %}disabled{% endif %} id="edit_last_name">
+          <label class="flex items-center gap-2 mt-1 cursor-pointer">
+            <input type="checkbox" name="last_name_unknown" {% if patient.last_name_unknown %}checked{% endif %} class="accent-brand-600" onchange="document.getElementById('edit_last_name').disabled = this.checked">
+            <span class="text-xs text-slate-500">Ainda não sei</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="label">Perfil</label>
+          <select name="profile" class="input">
+            <option value="">—</option>
+            {% for val, label in [('adulto','Adulto'), ('adolescente','Adolescente'), ('crianca','Criança')] %}
+            <option value="{{ val }}" {% if patient.profile == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="label">Pronome</label>
+          <select name="pronoun" class="input">
+            {% for val, label in [('ele','Ele/Dele'), ('ela','Ela/Dela'), ('outro','Outro'), ('nao_usar','Prefiro não usar')] %}
+            <option value="{{ val }}" {% if patient.pronoun == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="label">Modalidade</label>
+          <select name="modality" class="input">
+            {% for val, label in [('presencial','Presencial'), ('online','Online'), ('hibrido','Híbrido')] %}
+            <option value="{{ val }}" {% if patient.modality == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="label">Frequência</label>
+          <select name="frequency" class="input">
+            {% for val, label in [('semanal','Semanal'), ('quinzenal','Quinzenal'), ('2x_semana','2× semana'), ('3x_semana','3× semana'), ('outro','Outro')] %}
+            <option value="{{ val }}" {% if patient.frequency == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4">
+        <div>
+          <label class="label">Duração (min)</label>
+          <input name="session_duration_minutes" type="number" class="input" value="{{ patient.session_duration_minutes or '' }}" placeholder="50">
+        </div>
+        <div>
+          <label class="label">Valor (R$)</label>
+          <input name="session_value" type="number" step="0.01" class="input" value="{{ patient.session_value or '' }}" placeholder="0,00">
+        </div>
+        <div>
+          <label class="label">Dia cobrança</label>
+          <input name="billing_day" type="number" min="1" max="31" class="input" value="{{ patient.billing_day or '' }}" placeholder="1–31">
+        </div>
+      </div>
+
+      <div>
+        <label class="label">Status</label>
+        <select name="status" class="input">
+          {% for val, label in [('ativo','Ativo'), ('pausado','Pausado'), ('alta','Alta'), ('desistencia','Desistência')] %}
+          <option value="{{ val }}" {% if patient.status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        <a href="{{ url_for('patients.detail', patient_id=patient.id) }}" class="btn-ghost border border-slate-200 flex-1 justify-center">Cancelar</a>
+        <button type="submit" class="btn-primary flex-1 justify-center">Salvar alterações</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

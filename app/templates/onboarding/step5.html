@@ -1,0 +1,19 @@
+{% extends "onboarding/_layout.html" %}
+{% block step_content %}
+<h2 class="text-xl font-semibold text-slate-800 mb-1">Você oferece atendimento presencial?</h2>
+<p class="text-slate-500 text-sm mb-6">Se não, já terminamos por aqui!</p>
+
+<form action="{{ url_for('onboarding.step', step=5) }}" method="POST" class="space-y-4">
+  <div class="grid grid-cols-2 gap-2">
+    <label class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 cursor-pointer hover:border-brand-400 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 transition-all">
+      <input type="radio" name="offers_in_person" value="sim" {% if therapist.offers_in_person %}checked{% endif %} class="accent-brand-600">
+      <span class="text-sm text-slate-700 font-medium">Sim</span>
+    </label>
+    <label class="flex items-center gap-3 p-4 rounded-xl border border-slate-200 cursor-pointer hover:border-brand-400 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 transition-all">
+      <input type="radio" name="offers_in_person" value="nao" {% if not therapist.offers_in_person %}checked{% endif %} class="accent-brand-600">
+      <span class="text-sm text-slate-700 font-medium">Não, só online</span>
+    </label>
+  </div>
+  <button type="submit" class="btn-primary w-full justify-center py-3 mt-2">Continuar →</button>
+</form>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Configurando seu perfil — Enquadre{% endblock %}
+
+{% block full_content %}
+<div class="min-h-screen bg-gradient-to-br from-brand-50 to-slate-50 flex items-center justify-center px-4 py-12">
+  <div class="w-full max-w-lg">
+
+    <!-- Header -->
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-10 h-10 bg-brand-600 rounded-xl flex items-center justify-center">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-bold text-slate-800">Enquadre</h1>
+        <p class="text-xs text-slate-400">Configurando seu perfil</p>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="flex gap-1 mb-8">
+      {% for i in range(1, total + 1) %}
+      <div class="h-1.5 flex-1 rounded-full {% if i <= step %}bg-brand-500{% else %}bg-slate-200{% endif %}"></div>
+      {% endfor %}
+    </div>
+
+    <!-- Card -->
+    <div class="card p-8">
+      {% block step_content %}{% endblock %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

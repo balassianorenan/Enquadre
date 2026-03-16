@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Agenda — Enquadre{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <!-- Header -->
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">Agenda</h1>
+      <p class="text-slate-500 text-sm">
+        {{ week_start.strftime('%d/%m') }} — {{ week_end.strftime('%d/%m/%Y') }}
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{{ url_for('agenda.index') }}?view=semana&ref={{ prev_ref }}" class="btn-ghost border border-slate-200 px-3">‹</a>
+      <a href="{{ url_for('agenda.index') }}?view=semana" class="btn-ghost border border-slate-200 text-sm">Hoje</a>
+      <a href="{{ url_for('agenda.index') }}?view=semana&ref={{ next_ref }}" class="btn-ghost border border-slate-200 px-3">›</a>
+      <div class="w-px h-6 bg-slate-200"></div>
+      <a href="{{ url_for('agenda.index') }}?view=semana&ref={{ ref_date.strftime('%Y-%m-%d') }}" class="btn-ghost border {% if view == 'semana' %}border-brand-400 text-brand-700 bg-brand-50{% else %}border-slate-200{% endif %} text-sm">Semana</a>
+      <a href="{{ url_for('agenda.index') }}?view=mes&ref={{ ref_date.strftime('%Y-%m-%d') }}" class="btn-ghost border border-slate-200 text-sm">Mês</a>
+      <a href="{{ url_for('agenda.new_session') }}" class="btn-primary">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        Nova sessão
+      </a>
+    </div>
+  </div>
+
+  <!-- Week grid -->
+  <div class="card overflow-hidden">
+    <div class="grid grid-cols-7 border-b border-slate-100">
+      {% set day_names = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] %}
+      {% for i, day in enumerate(days) %}
+      <div class="px-2 py-3 text-center border-r border-slate-100 last:border-r-0
+        {% if day.date == today %}bg-brand-50{% endif %}">
+        <p class="text-xs text-slate-400 font-medium">{{ day_names[i] }}</p>
+        <p class="text-lg font-bold {% if day.date == today %}text-brand-600{% else %}text-slate-700{% endif %} mt-0.5">
+          {{ day.date.day }}
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="grid grid-cols-7 min-h-64">
+      {% for day in days %}
+      <div class="border-r border-slate-100 last:border-r-0 p-2 {% if day.date == today %}bg-brand-50/30{% endif %}">
+        {% if day.sessions %}
+          <div class="space-y-1">
+          {% for s in day.sessions %}
+          <a href="{{ url_for('patients.detail', patient_id=s.patient_id) }}"
+             class="block p-2 rounded-lg text-xs
+             {% if s.status == 'realizada' %}bg-green-100 text-green-800 border border-green-200
+             {% elif s.status == 'falta_cobrada' %}bg-red-100 text-red-800 border border-red-200
+             {% elif s.status == 'falta_nao_cobrada' %}bg-yellow-100 text-yellow-800 border border-yellow-200
+             {% elif s.status == 'cancelada' %}bg-slate-100 text-slate-500 border border-slate-200 line-through
+             {% else %}bg-brand-100 text-brand-800 border border-brand-200{% endif %}
+             hover:opacity-80 transition-opacity">
+            <p class="font-semibold">{{ s.scheduled_at.strftime('%H:%M') }}</p>
+            <p class="truncate">{{ s.patient.first_name }}</p>
+            <p class="opacity-70">{{ s.modality_label }}</p>
+          </a>
+          {% endfor %}
+          </div>
+        {% else %}
+          <div class="h-full flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+            <a href="{{ url_for('agenda.new_session') }}?dt={{ day.date.strftime('%Y-%m-%d') }}T09:00"
+               class="text-xs text-slate-400 hover:text-brand-500">+ Sessão</a>
+          </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

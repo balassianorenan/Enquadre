@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Meus Pacientes — Enquadre{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">Meus Pacientes</h1>
+      <p class="text-slate-500 text-sm mt-0.5">{{ patients|length }} paciente{% if patients|length != 1 %}s{% endif %} encontrado{% if patients|length != 1 %}s{% endif %}</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="{{ url_for('patients.new') }}?flow=novo" class="btn-primary">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        Paciente novo
+      </a>
+      <a href="{{ url_for('patients.new') }}?flow=existente" class="btn-ghost border border-slate-200 text-sm">
+        Já atendia
+      </a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <form method="GET" class="flex flex-wrap gap-3 items-center">
+    <div class="relative flex-1 min-w-48">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+      </svg>
+      <input name="q" type="text" class="input pl-10" placeholder="Buscar paciente..." value="{{ q }}">
+    </div>
+    <select name="status" class="input w-auto" onchange="this.form.submit()">
+      <option value="todos" {% if status_filter == 'todos' %}selected{% endif %}>Todos</option>
+      <option value="ativo" {% if status_filter == 'ativo' %}selected{% endif %}>Ativos</option>
+      <option value="pausado" {% if status_filter == 'pausado' %}selected{% endif %}>Pausados</option>
+      <option value="alta" {% if status_filter == 'alta' %}selected{% endif %}>Alta</option>
+      <option value="desistencia" {% if status_filter == 'desistencia' %}selected{% endif %}>Desistência</option>
+    </select>
+    <button type="submit" class="btn-ghost border border-slate-200">Buscar</button>
+  </form>
+
+  <!-- List -->
+  {% if patients %}
+  <div class="space-y-2">
+    {% for p in patients %}
+    <a href="{{ url_for('patients.detail', patient_id=p.id) }}"
+       class="card p-4 flex items-center gap-4 hover:border-brand-200 hover:shadow-md transition-all block group">
+
+      <!-- Avatar -->
+      <div class="w-11 h-11 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-semibold text-sm shrink-0">
+        {{ p.first_name[0] }}{{ (p.last_name or '')[0] }}
+      </div>
+
+      <!-- Info -->
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-semibold text-slate-800 group-hover:text-brand-700 transition-colors">{{ p.display_name }}</span>
+          <span class="badge {% if p.status == 'ativo' %}bg-green-50 text-green-700{% elif p.status == 'pausado' %}bg-yellow-50 text-yellow-700{% else %}bg-slate-100 text-slate-500{% endif %}">
+            {{ p.status_label }}
+          </span>
+        </div>
+        <div class="flex gap-4 mt-1 flex-wrap">
+          {% if p.modality %}
+          <span class="text-xs text-slate-400">{{ p.modality_label }}</span>
+          {% endif %}
+          {% if p.frequency %}
+          <span class="text-xs text-slate-400">{{ p.frequency_label }}</span>
+          {% endif %}
+          {% if p.session_value %}
+          <span class="text-xs text-slate-400">R$ {{ "%.0f"|format(p.session_value) }}/sessão</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Right side -->
+      <div class="text-right shrink-0">
+        {% set next = p.next_session() %}
+        {% if next %}
+        <p class="text-xs font-medium text-brand-600">{{ next.scheduled_at.strftime('%d/%m %H:%M') }}</p>
+        <p class="text-xs text-slate-400">próx. sessão</p>
+        {% endif %}
+        {% if p.pending_balance > 0 %}
+        <p class="text-xs font-semibold text-orange-500 mt-1">R$ {{ "%.0f"|format(p.pending_balance) }} pendente</p>
+        {% endif %}
+      </div>
+
+      <svg class="w-5 h-5 text-slate-300 group-hover:text-brand-400 transition-colors shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+      </svg>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card p-16 text-center">
+    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+      <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+    </div>
+    <p class="text-slate-500 font-medium">Nenhum paciente encontrado.</p>
+    <p class="text-slate-400 text-sm mt-1">Que tal cadastrar o primeiro?</p>
+    <a href="{{ url_for('patients.new') }}?flow=novo" class="btn-primary inline-flex mt-4">
+      Cadastrar paciente
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Bem-vindo ao Enquadre{% endblock %}
+
+{% block full_content %}
+<div class="min-h-screen bg-gradient-to-br from-brand-50 to-slate-50 flex items-center justify-center px-4">
+  <div class="w-full max-w-md">
+
+    <!-- Logo -->
+    <div class="text-center mb-8">
+      <div class="w-16 h-16 bg-brand-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+        <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold text-slate-800">Enquadre</h1>
+      <p class="text-slate-500 mt-2 text-sm">Sua clínica, organizada. Sem burocracia.</p>
+    </div>
+
+    <!-- Card -->
+    <div class="card p-8">
+      <h2 class="text-xl font-semibold text-slate-800 mb-1">Vamos começar?</h2>
+      <p class="text-slate-500 text-sm mb-6">Vai levar só uns minutinhos. Prometo.</p>
+
+      <form action="{{ url_for('onboarding.create') }}" method="POST" class="space-y-4">
+        <div>
+          <label class="label">Primeiro nome</label>
+          <input name="first_name" type="text" class="input" placeholder="Como posso te chamar?" required autofocus>
+        </div>
+        <div>
+          <label class="label">Sobrenome</label>
+          <input name="last_name" type="text" class="input" placeholder="Opcional">
+        </div>
+        <div>
+          <label class="label">E-mail</label>
+          <input name="email" type="email" class="input" placeholder="seu@email.com" required>
+        </div>
+        <button type="submit" class="btn-primary w-full justify-center py-3 mt-2">
+          Começar →
+        </button>
+      </form>
+    </div>
+
+    <p class="text-center text-xs text-slate-400 mt-6">
+      Seus dados ficam só aqui, no seu dispositivo.
+    </p>
+  </div>
+</div>
+{% endblock %}

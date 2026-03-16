@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Nova sessão — Enquadre{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+  <div class="mb-6">
+    <a href="{{ url_for('agenda.index') }}" class="text-sm text-slate-400 hover:text-slate-600 flex items-center gap-1 mb-3">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+      Voltar
+    </a>
+    <h1 class="text-2xl font-bold text-slate-800">Agendar sessão</h1>
+  </div>
+
+  <div class="card p-6">
+    <form action="{{ url_for('agenda.new_session') }}" method="POST" class="space-y-4">
+      <div>
+        <label class="label">Paciente</label>
+        <select name="patient_id" class="input" required>
+          <option value="">Selecione...</option>
+          {% for p in patients %}
+          <option value="{{ p.id }}">{{ p.display_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="label">Data e hora</label>
+        <input name="scheduled_at" type="datetime-local" class="input" required value="{{ default_dt }}">
+      </div>
+      <div>
+        <label class="label">Modalidade</label>
+        <div class="grid grid-cols-3 gap-2">
+          {% for val, label in [('presencial','Presencial'), ('online','Online'), ('hibrido','Híbrido')] %}
+          <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-brand-400 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 transition-all">
+            <input type="radio" name="modality" value="{{ val }}" {% if val == 'presencial' %}checked{% endif %} class="accent-brand-600">
+            <span class="text-sm text-slate-700">{{ label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      <div>
+        <label class="label">Observações <span class="text-slate-400 font-normal">(opcional)</span></label>
+        <textarea name="notes" rows="2" class="input resize-none" placeholder="Ex: trazer relatório, sessão de retorno..."></textarea>
+      </div>
+      <div class="flex gap-3 pt-1">
+        <a href="{{ url_for('agenda.index') }}" class="btn-ghost border border-slate-200 flex-1 justify-center">Cancelar</a>
+        <button type="submit" class="btn-primary flex-1 justify-center">Agendar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
