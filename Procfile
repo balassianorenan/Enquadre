@@ -1,1 +1,1 @@
-web: gunicorn run:app
+web: python seed.py && gunicorn run:app
